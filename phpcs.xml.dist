@@ -22,7 +22,9 @@
   <!-- Text domain enforcement -->
   <rule ref="WordPress.WP.I18n">
     <properties>
-      <property name="text_domain" type="array" value="wp-preloader"/>
+      <property name="text_domain" type="array">
+        <element value="wp-preloader"/>
+      </property>
     </properties>
   </rule>
 
