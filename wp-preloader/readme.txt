@@ -4,7 +4,7 @@ Tags: preloader, loading screen, spinner, page loader, preload
 Requires at least: 5.0
 Tested up to: 6.9
 Requires PHP: 7.4
-Stable tag: 2.1.0
+Stable tag: 2.1.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -94,6 +94,19 @@ Yes, for backward compatibility. But it's no longer required.
 
 == Changelog ==
 
+= 2.1.1 =
+* Fixed loading text color and size settings not applying on the frontend
+* Fixed duplicate "should show" logic — extracted to wpp_should_show() helper
+* Fixed page-exclusion queries firing on every request — IDs now resolved once at save time
+* Fixed excluded pages check to cover posts and custom post types, not only pages
+* Added load_plugin_textdomain() so translations can be loaded
+* Added aria-hidden="true" on preloader dismiss for better screen reader support
+* Added prefers-reduced-motion CSS support — disables animations for users who prefer it
+* Moved inline admin JavaScript to assets/js/admin.js with proper dependencies
+* Enqueue frontend script with defer strategy (WordPress 6.3+)
+* Removed icon-128x128.png from plugin folder (must be in SVN /assets directory)
+* Internal: replaced global $wpp_injected with static variable
+
 = 2.1.0 =
 * Added custom logo display above spinner
 * Added loading text with color and size control
@@ -115,6 +128,9 @@ Yes, for backward compatibility. But it's no longer required.
 * First Release
 
 == Upgrade Notice ==
+
+= 2.1.1 =
+Bug fix release. Loading text color/size now works correctly. Re-save your settings once after upgrading to enable the optimized page-exclusion check.
 
 = 2.1.0 =
 Major feature update. All existing settings are preserved. Visit Settings → WP Preloader to explore new options like logo, text, gradient, and progress bar.

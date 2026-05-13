@@ -3,7 +3,7 @@
  * Plugin Name:       WP Preloader
  * Plugin URI:        https://wordpress.org/plugins/wp-preloader/
  * Description:       A simple, responsive and highly customizable WordPress preloader plugin. CSS spinners, custom logo/text, progress bar, gradient backgrounds, exit animations, and more.
- * Version:           2.1.0
+ * Version:           2.1.1
  * Author:            mamunitiw
  * Author URI:        https://profiles.wordpress.org/mamunitiw/
  * License:           GPL-2.0+
@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 // Define constants.
-define( 'WPP_VERSION', '2.1.0' );
+define( 'WPP_VERSION', '2.1.1' );
 define( 'WPP_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'WPP_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'WPP_PLUGIN_FILE', __FILE__ );
