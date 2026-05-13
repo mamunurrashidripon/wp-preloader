@@ -96,17 +96,6 @@ function wpp_get_defaults() {
 	);
 }
 
-add_action( 'plugins_loaded', 'wpp_load_textdomain' );
-
-/**
- * Load plugin text domain for translations.
- *
- * @return void
- */
-function wpp_load_textdomain() {
-	load_plugin_textdomain( 'wp-preloader', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
-}
-
 add_action( 'wp_enqueue_scripts', 'wpp_enqueue_scripts' );
 
 /**
