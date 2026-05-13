@@ -52,6 +52,7 @@ function wpp_get_defaults() {
 		'disable_logged_in' => '1',
 		'disable_mobile'    => '0',
 		'excluded_pages'    => '',
+		'excluded_ids'      => array(),
 
 		// Spinner.
 		'spinner_type'      => 'circle',
@@ -95,15 +96,15 @@ function wpp_get_defaults() {
 	);
 }
 
-register_deactivation_hook( __FILE__, 'wpp_deactivate' );
+add_action( 'plugins_loaded', 'wpp_load_textdomain' );
 
 /**
- * Deactivation hook placeholder.
+ * Load plugin text domain for translations.
  *
  * @return void
  */
-function wpp_deactivate() {
-	// Nothing needed on deactivation.
+function wpp_load_textdomain() {
+	load_plugin_textdomain( 'wp-preloader', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
 }
 
 add_action( 'wp_enqueue_scripts', 'wpp_enqueue_scripts' );
@@ -114,19 +115,11 @@ add_action( 'wp_enqueue_scripts', 'wpp_enqueue_scripts' );
  * @return void
  */
 function wpp_enqueue_scripts() {
+	if ( ! wpp_should_show() ) {
+		return;
+	}
+
 	$opts = wpp_get_settings();
-
-	if ( empty( $opts['enable'] ) ) {
-		return;
-	}
-	if ( ! empty( $opts['disable_logged_in'] ) && is_user_logged_in() ) {
-		return;
-	}
-
-	$excluded = wpp_get_excluded_ids( $opts['excluded_pages'] );
-	if ( ! empty( $excluded ) && is_page( $excluded ) ) {
-		return;
-	}
 
 	wp_enqueue_style(
 		'wpp-preloader',
@@ -140,7 +133,10 @@ function wpp_enqueue_scripts() {
 		WPP_PLUGIN_URL . 'assets/js/preloader.js',
 		array(),
 		WPP_VERSION,
-		true
+		array(
+			'in_footer' => true,
+			'strategy'  => 'defer',
+		)
 	);
 
 	// Build background value.
@@ -169,6 +165,9 @@ function wpp_enqueue_scripts() {
 			// Image.
 			'imageUrl'         => esc_url( $opts['custom_image_url'] ),
 			'imageWidth'       => intval( $opts['image_width'] ),
+			// Text.
+			'textColor'        => sanitize_hex_color( $opts['text_color'] ),
+			'textSize'         => intval( $opts['text_size'] ),
 			// Progress bar.
 			'showProgress'     => ! empty( $opts['show_progress'] ) ? 'yes' : 'no',
 			'progressColor'    => sanitize_hex_color( $opts['progress_color'] ),
@@ -181,7 +180,19 @@ function wpp_enqueue_scripts() {
 add_action( 'wp_body_open', 'wpp_inject_preloader', 1 );
 add_action( 'wp_footer', 'wpp_inject_preloader_footer', 1 );
 
-$wpp_injected = false;
+/**
+ * Get or set the "preloader injected" flag using a static variable.
+ *
+ * @param bool $set Pass true to set the flag.
+ * @return bool Current value of the flag.
+ */
+function wpp_injected_flag( $set = false ) {
+	static $injected = false;
+	if ( $set ) {
+		$injected = true;
+	}
+	return $injected;
+}
 
 /**
  * Output preloader HTML via wp_body_open; mark as injected.
@@ -189,8 +200,7 @@ $wpp_injected = false;
  * @return void
  */
 function wpp_inject_preloader() {
-	global $wpp_injected;
-	$wpp_injected = true;
+	wpp_injected_flag( true );
 	wpp_render_preloader();
 }
 
@@ -200,11 +210,44 @@ function wpp_inject_preloader() {
  * @return void
  */
 function wpp_inject_preloader_footer() {
-	global $wpp_injected;
-	if ( $wpp_injected ) {
+	if ( wpp_injected_flag() ) {
 		return;
 	}
 	wpp_render_preloader();
+}
+
+/**
+ * Determine whether the preloader should be shown on the current page.
+ *
+ * Uses pre-resolved excluded_ids (stored at settings-save time) with a
+ * runtime fallback for installations that have not yet re-saved settings.
+ *
+ * @return bool True if the preloader should be shown.
+ */
+function wpp_should_show() {
+	$opts = wpp_get_settings();
+
+	if ( empty( $opts['enable'] ) ) {
+		return false;
+	}
+	if ( ! empty( $opts['disable_logged_in'] ) && is_user_logged_in() ) {
+		return false;
+	}
+
+	// Use pre-resolved IDs; fall back to runtime resolution for legacy installs.
+	if ( ! empty( $opts['excluded_ids'] ) ) {
+		$excluded_ids = (array) $opts['excluded_ids'];
+	} elseif ( ! empty( $opts['excluded_pages'] ) ) {
+		$excluded_ids = wpp_get_excluded_ids( $opts['excluded_pages'] );
+	} else {
+		$excluded_ids = array();
+	}
+
+	if ( ! empty( $excluded_ids ) && is_singular( $excluded_ids ) ) {
+		return false;
+	}
+
+	return true;
 }
 
 /**
@@ -213,19 +256,11 @@ function wpp_inject_preloader_footer() {
  * @return void
  */
 function wpp_render_preloader() {
+	if ( ! wpp_should_show() ) {
+		return;
+	}
+
 	$opts = wpp_get_settings();
-
-	if ( empty( $opts['enable'] ) ) {
-		return;
-	}
-	if ( ! empty( $opts['disable_logged_in'] ) && is_user_logged_in() ) {
-		return;
-	}
-
-	$excluded = wpp_get_excluded_ids( $opts['excluded_pages'] );
-	if ( ! empty( $excluded ) && is_page( $excluded ) ) {
-		return;
-	}
 
 	$spinner_type = sanitize_key( $opts['spinner_type'] );
 	$has_image    = ! empty( $opts['custom_image_url'] );
@@ -306,6 +341,9 @@ function wpp_get_settings() {
 
 /**
  * Convert a comma-separated string of page slugs and IDs to an array of post IDs.
+ *
+ * Called at settings-save time by wpp_sanitize_settings(). Also used at runtime
+ * as a fallback for installations that have not yet re-saved since v2.1.1.
  *
  * @param string $excluded_pages Comma-separated page slugs and/or numeric IDs.
  * @return int[] Array of resolved post IDs.

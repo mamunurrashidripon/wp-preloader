@@ -44,6 +44,7 @@ function wpp_sanitize_settings( $i ) {
 	$c['disable_logged_in'] = ! empty( $i['disable_logged_in'] ) ? '1' : '0';
 	$c['disable_mobile']    = ! empty( $i['disable_mobile'] ) ? '1' : '0';
 	$c['excluded_pages']    = sanitize_text_field( $i['excluded_pages'] ?? '' );
+	$c['excluded_ids']      = wpp_get_excluded_ids( $c['excluded_pages'] );
 	$c['once_per_session']  = ! empty( $i['once_per_session'] ) ? '1' : '0';
 	$c['spinner_type']      = in_array( $i['spinner_type'] ?? '', $spinners, true ) ? $i['spinner_type'] : 'circle';
 	$spinner_color          = sanitize_hex_color( $i['spinner_color'] ?? '#ffffff' );
@@ -89,32 +90,9 @@ function wpp_admin_enqueue( $hook ) {
 		return;
 	}
 	wp_enqueue_style( 'wp-color-picker' );
-	wp_enqueue_script( 'wp-color-picker' );
 	wp_enqueue_media();
 	wp_enqueue_style( 'wpp-admin', WPP_PLUGIN_URL . 'assets/css/preloader.css', array(), WPP_VERSION );
-	wp_add_inline_script(
-		'wp-color-picker',
-		'jQuery(document).ready(function($){
-        $(".wpp-color-picker").wpColorPicker({change:function(){wppP();}});
-        $(".wpp-upload-btn").on("click",function(e){e.preventDefault();var t=$(this).data("target");var f=wp.media({title:"Select",button:{text:"Use"},multiple:false});f.on("select",function(){var a=f.state().get("selection").first().toJSON();$("#"+t).val(a.url);if(t==="logo_url"){$("#wpp-logo-prev").attr("src",a.url).show();}if(t==="custom_image_url"){$("#wpp-img-prev").attr("src",a.url).show();}wppP();});f.open();});
-        $(".wpp-remove-btn").on("click",function(e){e.preventDefault();var t=$(this).data("target");$("#"+t).val("");if(t==="logo_url"){$("#wpp-logo-prev").hide();}if(t==="custom_image_url"){$("#wpp-img-prev").hide();}wppP();});
-        $(".wpp-tab-btn").on("click",function(){$(".wpp-tab-btn").removeClass("active");$(".wpp-tab-panel").removeClass("active");$(this).addClass("active");$("#"+($(this).data("tab"))).addClass("active");});
-        $("select[name=\'wpp_settings[bg_type]\']").on("change",function(){$(".wpp-bg-field").hide();$(".wpp-bg-"+$(this).val()).show();}).trigger("change");
-        $("input,select").on("change input",function(){wppP();});
-        wppP();
-        function wppP(){
-            var bt=$("select[name=\'wpp_settings[bg_type]\']").val(),c1=$("#bg_color").val()||"#1a1a2e",c2=$("#bg_color2").val()||"#16213e",dr=$("[name=\'wpp_settings[bg_gradient_dir]\']").val()||135,op=($("[name=\'wpp_settings[bg_opacity]\']").val()||100)/100,sc=$("#spinner_color").val()||"#fff",st=$("select[name=\'wpp_settings[spinner_type]\']").val(),iu=$("#custom_image_url").val(),iw=$("#image_width").val()||80,sl=$("[name=\'wpp_settings[show_logo]\']").is(":checked"),lu=$("#logo_url").val(),lw=$("[name=\'wpp_settings[logo_width]\']").val()||120,sw=$("[name=\'wpp_settings[show_text]\']").is(":checked"),tx=$("[name=\'wpp_settings[loading_text]\']").val()||"Loading...",tc=$("#text_color").val()||"#fff",sp=$("[name=\'wpp_settings[show_progress]\']").is(":checked"),pc=$("#progress_color").val()||"#6366f1";
-            var pv=$("#wpp-live-preview");
-            if(bt==="gradient"){pv.css("background","linear-gradient("+dr+"deg,"+c1+","+c2+")").css("opacity",op);}else{var r=parseInt(c1.slice(1,3),16),g=parseInt(c1.slice(3,5),16),b=parseInt(c1.slice(5,7),16);pv.css("background","rgba("+r+","+g+","+b+","+op+")").css("opacity","");}
-            var sp2="";if(st==="dots")sp2="<span></span><span></span><span></span>";else if(st==="bars")sp2="<span></span><span></span><span></span><span></span>";else if(st==="pulse"||st==="clock")sp2="<span></span><span></span>";else sp2="<span></span>";
-            var ph=sp?"<div style=\"position:absolute;top:0;left:0;right:0;height:3px;background:rgba(255,255,255,.1)\"><div style=\"width:60%;height:100%;background:"+pc+"\"></div></div>":"";
-            var lh=sl&&lu?"<div style=\"margin-bottom:8px\"><img src=\""+lu+"\" style=\"width:"+lw+"px;height:auto\"></div>":"";
-            var sh=iu?"<img src=\""+iu+"\" style=\"width:"+iw+"px\">":"<div class=\"wpp-spinner wpp-spinner--"+st+"\" style=\"--wpp-spinner-color:"+sc+"\">"+sp2+"</div>";
-            var th=sw?"<div style=\"color:"+tc+";font-size:14px;opacity:.75;letter-spacing:.08em;margin-top:4px\">"+tx+"</div>":"";
-            $("#wpp-preview-inner").html(ph+lh+sh+th);
-        }
-    });'
-	);
+	wp_enqueue_script( 'wpp-admin', WPP_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery', 'wp-color-picker' ), WPP_VERSION, true );
 }
 
 /**

@@ -87,6 +87,7 @@
 
     // ── Dismiss with exit animation ──
     function dismissPreloader(el) {
+        el.setAttribute('aria-hidden', 'true');
         el.style.transition =
             'opacity ' + fadeDuration + 'ms ease, ' +
             'visibility ' + fadeDuration + 'ms ease, ' +
