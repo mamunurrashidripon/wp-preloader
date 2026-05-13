@@ -1,0 +1,38 @@
+<?xml version="1.0"?>
+<ruleset name="WP Preloader">
+
+  <!-- Scan only the plugin folder -->
+  <file>wp-preloader</file>
+
+  <!-- Exclude generated/third-party directories -->
+  <exclude-pattern>wp-preloader/vendor/*</exclude-pattern>
+  <exclude-pattern>wp-preloader/node_modules/*</exclude-pattern>
+
+  <!-- Rules -->
+  <rule ref="WordPress"/>
+  <rule ref="WordPress-Extra"/>
+  <rule ref="WordPress-Docs"/>
+
+  <!-- WordPress version minimum -->
+  <config name="minimum_supported_wp_version" value="5.0"/>
+
+  <!-- PHP compatibility range -->
+  <config name="testVersion" value="7.4-"/>
+
+  <!-- Text domain enforcement -->
+  <rule ref="WordPress.WP.I18n">
+    <properties>
+      <property name="text_domain" type="array" value="wp-preloader"/>
+    </properties>
+  </rule>
+
+  <!-- Only scan PHP files -->
+  <arg name="extensions" value="php"/>
+
+  <!-- Tab width -->
+  <arg name="tab-width" value="4"/>
+
+  <!-- Show progress and error sources -->
+  <arg value="ps"/>
+
+</ruleset>

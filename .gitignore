@@ -1,0 +1,21 @@
+# Dependencies
+vendor/
+node_modules/
+
+# IDE / editor
+.idea/
+.vscode/
+!.vscode/settings.json
+
+# OS
+Thumbs.db
+.DS_Store
+desktop.ini
+
+# PHPCS cache
+.phpcs.cache
+phpcs.xml
+
+# Build artifacts
+build/
+*.zip
