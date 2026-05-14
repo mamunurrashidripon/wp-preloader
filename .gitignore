@@ -19,3 +19,6 @@ phpcs.xml
 # Build artifacts
 build/
 *.zip
+
+# Claude Code workspace settings
+.claude/
