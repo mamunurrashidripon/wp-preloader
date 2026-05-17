@@ -1,0 +1,28 @@
+{
+    "name": "mamunitiw/donatico",
+    "description": "Accept Stripe donations on WordPress",
+    "type": "wordpress-plugin",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "mamunitiw",
+            "email": "mamun.rasid@gmail.com",
+            "homepage": "https://profiles.wordpress.org/mamunitiw/"
+        }
+    ],
+    "require": {
+        "php": ">=7.4",
+        "stripe/stripe-php": "^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "Donatico\\": "src/"
+        }
+    },
+    "config": {
+        "optimize-autoloader": true,
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}
